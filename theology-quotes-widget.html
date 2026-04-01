@@ -608,14 +608,28 @@ const quotes = [
   { text: "Where you go I will go, and where you stay I will stay.", author: "Ruth", work: "Ruth 1:16" },
 ];
 
-// Pad to at least 366 if needed (quotes array is already ≥ 365)
 function getDayOfYear() {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
   return Math.floor((now - start) / 86400000); // 1–366
 }
 
-const dayIndex = (getDayOfYear() - 1 + quotes.length) % quotes.length;
+// Seeded shuffle so quotes are scrambled by author but identical for all
+// users on the same day. Seed changes each year so the order rotates annually.
+function seededShuffle(arr, seed) {
+  const a = arr.slice();
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) & 0xffffffff;
+    const j = Math.abs(s) % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const year = new Date().getFullYear();
+const shuffled = seededShuffle(quotes, year);
+const dayIndex = (getDayOfYear() - 1 + shuffled.length) % shuffled.length;
 let current = dayIndex;
 
 const wrap = document.getElementById('quoteWrap');
@@ -627,7 +641,7 @@ const indexEl = document.getElementById('indexLabel');
 function show(idx) {
   wrap.classList.remove('visible');
   setTimeout(() => {
-    const q = quotes[idx];
+    const q = shuffled[idx];
     textEl.textContent = q.text;
     authorEl.textContent = q.author;
     workEl.textContent = q.work || '';
@@ -638,11 +652,10 @@ function show(idx) {
 }
 
 function step(dir) {
-  current = (current + dir + quotes.length) % quotes.length;
-  // update label to show position relative to day's quote
+  current = (current + dir + shuffled.length) % shuffled.length;
   wrap.classList.remove('visible');
   setTimeout(() => {
-    const q = quotes[current];
+    const q = shuffled[current];
     textEl.textContent = q.text;
     authorEl.textContent = q.author;
     workEl.textContent = q.work || '';
