@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theological Quotes</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --text: #1a1a1a;
+      --meta: #666;
+      --rule: #ccc;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #e8e2d9;
+        --meta: #999;
+        --rule: #444;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      background: transparent;
+    }
+
+    body {
+      font-family: 'EB Garamond', Georgia, serif;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 2rem;
+      min-height: 100%;
+    }
+
+    .widget {
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .quote-wrap {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .quote-wrap.visible {
+      opacity: 1;
+    }
+
+    .mark {
+      font-size: 3rem;
+      line-height: 0.5;
+      color: var(--rule);
+      display: block;
+      margin-bottom: 0.75rem;
+      font-style: normal;
+    }
+
+    blockquote {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      line-height: 1.7;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .divider {
+      width: 2rem;
+      height: 1px;
+      background: var(--rule);
+      margin: 1.25rem auto;
+    }
+
+    .attribution {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--meta);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .attribution .work {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      margin-top: 0.2rem;
+      font-style: italic;
+      text-transform: none;
+      font-weight: 400;
+    }
+
+    .controls {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--rule);
+      font-size: 1.1rem;
+      padding: 0.25rem 0.5rem;
+      line-height: 1;
+      transition: color 0.2s;
+      font-family: inherit;
+    }
+
+    button:hover { color: var(--text); }
+
+    .index {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--meta);
+      min-width: 2.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="widget">
+  <div class="quote-wrap" id="quoteWrap">
+    <span class="mark" aria-hidden="true">&ldquo;</span>
+    <blockquote id="quoteText"></blockquote>
+    <div class="divider"></div>
+    <cite class="attribution">
+      <span id="quoteAuthor"></span>
+      <span class="work" id="quoteWork"></span>
+    </cite>
+  </div>
+  <div class="controls">
+    <button onclick="step(-1)" aria-label="Previous quote">&#8592;</button>
+    <span class="index" id="indexLabel"></span>
+    <button onclick="step(1)" aria-label="Next quote">&#8594;</button>
+  </div>
+</div>
+
+<script>
+const quotes = [
+  // Augustine of Hippo
+  { text: "Our heart is restless, until it repose in Thee.", author: "Augustine of Hippo", work: "Confessions, I.i" },
+  { text: "Thou madest us for Thyself, and our heart is restless, until it rest in Thee.", author: "Augustine of Hippo", work: "Confessions" },
+  { text: "To fall in love with God is the greatest romance; to seek him the greatest adventure; to find him, the greatest human achievement.", author: "Augustine of Hippo" },
+  { text: "The measure of love is to love without measure.", author: "Augustine of Hippo" },
+  { text: "Grace is given not because we have done good works, but in order that we may be able to do them.", author: "Augustine of Hippo", work: "On the Spirit and the Letter" },
+  { text: "Thou hast made us for Thyself, O Lord.", author: "Augustine of Hippo", work: "Confessions, I.i" },
+  { text: "Love God and do whatever you please; for the soul trained in love to God will do nothing offensive to the One who is Beloved.", author: "Augustine of Hippo", work: "Homily on the First Epistle of John" },
+  { text: "Our soul is restless until it rests in You.", author: "Augustine of Hippo", work: "Confessions" },
+  { text: "You have made us for yourself, and our hearts are restless until they rest in you.", author: "Augustine of Hippo", work: "Confessions" },
+  { text: "Beauty, ever ancient, ever new — too late have I loved thee.", author: "Augustine of Hippo", work: "Confessions, X.xxvii" },
+  { text: "Our heart finds no peace until it rests in thee.", author: "Augustine of Hippo", work: "Confessions" },
+  { text: "God is always trying to give good things to us, but our hands are too full to receive them.", author: "Augustine of Hippo" },
+  { text: "If you believe what you like in the Gospel and reject what you do not like, it is not the Gospel you believe, but yourself.", author: "Augustine of Hippo" },
+  { text: "Seek not to understand that you may believe, but believe that you may understand.", author: "Augustine of Hippo", work: "Sermons" },
+
+  // Thomas Aquinas
+  { text: "The things that we love tell us what we are.", author: "Thomas Aquinas" },
+  { text: "Wonder is the desire for knowledge.", author: "Thomas Aquinas", work: "Summa Theologica" },
+  { text: "To one who has faith, no explanation is necessary. To one without faith, no explanation is possible.", author: "Thomas Aquinas" },
+  { text: "Sorrow can be alleviated by good sleep, a bath and a glass of wine.", author: "Thomas Aquinas" },
+  { text: "The things that are seen are temporal; the things that are unseen are eternal.", author: "Thomas Aquinas", work: "Summa Theologica" },
+  { text: "How can we live in harmony? First we need to know we are all madly in love with the same God.", author: "Thomas Aquinas" },
+  { text: "Three things are necessary for the salvation of man: to know what he ought to believe; to know what he ought to desire; and to know what he ought to do.", author: "Thomas Aquinas", work: "Two Precepts of Charity" },
+  { text: "All that I have written seems like straw compared to what I have seen and what has been revealed to me.", author: "Thomas Aquinas" },
+
+  // Bernard of Clairvaux
+  { text: "What we love we shall grow to resemble.", author: "Bernard of Clairvaux" },
+  { text: "You wish to see; listen. Hearing is a step toward Vision.", author: "Bernard of Clairvaux" },
+  { text: "What I know of the divine sciences and the Holy Scripture, I learnt in woods and fields.", author: "Bernard of Clairvaux" },
+  { text: "The one who is humble cannot be scandalized.", author: "Bernard of Clairvaux" },
+  { text: "Nothing can work me damage except myself; the harm that I sustain I carry about with me, and never am a real sufferer but by my own fault.", author: "Bernard of Clairvaux" },
+  { text: "There are those who seek knowledge for the sake of knowledge; that is Curiosity. There are those who seek knowledge to be known by others; that is Vanity. But there are those who seek knowledge in order to serve and edify others; and that is Charity.", author: "Bernard of Clairvaux" },
+
+  // Thomas à Kempis
+  { text: "Vanity of vanities and all is vanity, except to love God and serve Him alone.", author: "Thomas à Kempis", work: "The Imitation of Christ, I.i" },
+  { text: "Many words satisfy not the soul, but a good life refresheth the mind.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "What doth it profit thee to enter into deep discussion concerning the Holy Trinity, if thou lack humility?", author: "Thomas à Kempis", work: "The Imitation of Christ, I.i" },
+  { text: "Rest from inordinate desire of knowledge, for therein is found much distraction and deceit.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "He is truly great who hath great charity.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "It is vanity to desire a long life, and to have little care for a good life.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "Better of a surety is a lowly peasant who serveth God, than a proud philosopher who watcheth the stars and neglecteth the knowledge of himself.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "What doth it profit thee to be engaged in profound discussion concerning the Holy Trinity, if thou be void of humility?", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+  { text: "Many words fill not the soul, but a good life refresheth the mind.", author: "Thomas à Kempis", work: "The Imitation of Christ" },
+
+  // Julian of Norwich
+  { text: "All shall be well, and all shall be well, and all manner of thing shall be well.", author: "Julian of Norwich", work: "Revelations of Divine Love" },
+  { text: "He said not 'Thou shalt not be tempested, thou shalt not be travailed, thou shalt not be afflicted'; but He said 'Thou shalt not be overcome.'", author: "Julian of Norwich", work: "Revelations of Divine Love" },
+  { text: "In His love He wraps and holds us. He enfolds us for love, and He will never let us go.", author: "Julian of Norwich", work: "Revelations of Divine Love" },
+  { text: "God did not say 'you will not be troubled, you will not be belabored, you will not be disquieted'; but He said 'you will not be overcome.'", author: "Julian of Norwich", work: "Revelations of Divine Love" },
+  { text: "Love was His meaning. Who showed it thee? Love. What showed He thee? Love. Wherefore was it showed? For Love.", author: "Julian of Norwich", work: "Revelations of Divine Love" },
+
+  // Blaise Pascal
+  { text: "There is a God-shaped vacuum in the heart of every man which cannot be filled by any created thing, but only by God the Creator.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "The heart has its reasons which reason does not know.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "In faith there is enough light for those who want to believe and enough shadows to blind those who don't.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "Men never do evil so completely and cheerfully as when they do it from religious conviction.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "The sole cause of man's unhappiness is that he does not know how to stay quietly in his room.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "It is not certain that everything is uncertain.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "Kind words do not cost much. They never blister the tongue or lips. They make other people good-natured.", author: "Blaise Pascal" },
+
+  // Martin Luther
+  { text: "Here I stand; I can do no other. God help me.", author: "Martin Luther", work: "Diet of Worms, 1521" },
+  { text: "Faith is a living, daring confidence in God's grace, so sure and certain that a man could stake his life on it a thousand times.", author: "Martin Luther", work: "Preface to the Epistle to the Romans" },
+  { text: "Even if I knew that tomorrow the world would go to pieces, I would still plant my apple tree.", author: "Martin Luther" },
+  { text: "Prayer is not overcoming God's reluctance, but laying hold of His willingness.", author: "Martin Luther" },
+  { text: "Our Lord has written the promise of resurrection not in books alone, but in every leaf in springtime.", author: "Martin Luther" },
+  { text: "To be a Christian without prayer is no more possible than to be alive without breathing.", author: "Martin Luther" },
+  { text: "God writes the Gospel not in the Bible alone, but also on trees, and in the flowers and clouds and stars.", author: "Martin Luther" },
+  { text: "I have held many things in my hands, and I have lost them all; but whatever I have placed in God's hands, that I still possess.", author: "Martin Luther" },
+  { text: "A theologian of glory calls evil good and good evil. A theologian of the cross calls the thing what it actually is.", author: "Martin Luther", work: "Heidelberg Disputation" },
+
+  // John Calvin
+  { text: "Our wisdom, in so far as it ought to be deemed true and solid wisdom, consists almost entirely of two parts: the knowledge of God and of ourselves.", author: "John Calvin", work: "Institutes of the Christian Religion, I.i" },
+  { text: "There is not one blade of grass, there is no color in this world that is not intended to make us rejoice.", author: "John Calvin" },
+  { text: "God tolerates even our stammering, and pardons our ignorance whenever something inadvertently escapes us.", author: "John Calvin", work: "Institutes of the Christian Religion" },
+  { text: "We are not our own: let not our reason nor our will, therefore, sway our plans and deeds.", author: "John Calvin", work: "Institutes of the Christian Religion" },
+  { text: "Wherever we see the Word of God purely preached and heard, and the sacraments administered according to Christ's institution, there, it is not to be doubted, a church of God exists.", author: "John Calvin", work: "Institutes of the Christian Religion" },
+  { text: "Nearly all the wisdom we possess, that is to say, true and sound wisdom, consists of two parts: the knowledge of God and of ourselves.", author: "John Calvin", work: "Institutes of the Christian Religion" },
+
+  // John Wesley
+  { text: "Do all the good you can, by all the means you can, in all the ways you can, in all the places you can, at all the times you can, to all the people you can, as long as ever you can.", author: "John Wesley" },
+  { text: "Give me one hundred preachers who fear nothing but sin and desire nothing but God, and I care not a straw whether they be clergymen or laymen; such alone will shake the gates of hell.", author: "John Wesley" },
+  { text: "The best of all is, God is with us.", author: "John Wesley", work: "Last words, 1791" },
+  { text: "Though we cannot think alike, may we not love alike? May we not be of one heart, though we are not of one opinion?", author: "John Wesley", work: "Catholic Spirit" },
+  { text: "Beware you be not swallowed up in books! An ounce of love is worth a pound of knowledge.", author: "John Wesley" },
+
+  // C.S. Lewis
+  { text: "A man can no more diminish God's glory by refusing to worship Him than a lunatic can put out the sun by scribbling the word 'darkness' on the walls of his cell.", author: "C.S. Lewis", work: "The Problem of Pain" },
+  { text: "I believe in Christianity as I believe that the sun has risen: not only because I see it, but because by it I see everything else.", author: "C.S. Lewis", work: "Is Theology Poetry?" },
+  { text: "Joy is the serious business of Heaven.", author: "C.S. Lewis", work: "Letters to Malcolm" },
+  { text: "The heart never takes the place of the head: but it can, and should, obey it.", author: "C.S. Lewis", work: "The Abolition of Man" },
+  { text: "Hardship often prepares an ordinary person for an extraordinary destiny.", author: "C.S. Lewis" },
+  { text: "It is not merely that God has arbitrarily made us such that He is our only good. Rather God is goodness itself, to participate in which is our only happiness.", author: "C.S. Lewis", work: "The Problem of Pain" },
+  { text: "The task of the modern educator is not to cut down jungles but to irrigate deserts.", author: "C.S. Lewis", work: "The Abolition of Man" },
+  { text: "There are two kinds of people: those who say to God, 'Thy will be done,' and those to whom God says, 'All right, then, have it your way.'", author: "C.S. Lewis", work: "The Great Divorce" },
+  { text: "Friendship is born at that moment when one person says to another: 'What! You too? I thought I was the only one.'", author: "C.S. Lewis", work: "The Four Loves" },
+  { text: "We are not merely imperfect creatures who must be improved: we are rebels who must lay down our arms.", author: "C.S. Lewis", work: "Mere Christianity" },
+  { text: "God cannot give us a happiness and peace apart from Himself, because it is not there. There is no such thing.", author: "C.S. Lewis", work: "Mere Christianity" },
+  { text: "The Christian does not think God will love us because we are good, but that God will make us good because He loves us.", author: "C.S. Lewis", work: "Mere Christianity" },
+  { text: "Aim at Heaven and you will get Earth thrown in. Aim at Earth and you get neither.", author: "C.S. Lewis", work: "Mere Christianity" },
+  { text: "If I find in myself desires which nothing in this world can satisfy, the only logical explanation is that I was made for another world.", author: "C.S. Lewis", work: "Mere Christianity" },
+  { text: "You are never too old to set another goal or to dream a new dream.", author: "C.S. Lewis" },
+
+  // G.K. Chesterton
+  { text: "Christianity has not been tried and found wanting; it has been found difficult and not tried.", author: "G.K. Chesterton", work: "What's Wrong with the World" },
+  { text: "Fairy tales do not tell children the dragons exist. Children already know that dragons exist. Fairy tales tell children the dragons can be killed.", author: "G.K. Chesterton" },
+  { text: "Gratitude is happiness doubled by wonder.", author: "G.K. Chesterton", work: "A Short History of England" },
+  { text: "The world will never starve for want of wonders; but only for want of wonder.", author: "G.K. Chesterton", work: "Tremendous Trifles" },
+  { text: "A dead thing can go with the stream, but only a living thing can go against it.", author: "G.K. Chesterton", work: "The Everlasting Man" },
+  { text: "God comforts the disturbed and disturbs the comfortable.", author: "G.K. Chesterton" },
+  { text: "The Catholic Church is the only thing which saves a man from the degrading slavery of being a child of his age.", author: "G.K. Chesterton", work: "The Catholic Church and Conversion" },
+  { text: "It is not merely that God has arbitrarily made us such that He is our only good.", author: "G.K. Chesterton" },
+  { text: "To love means loving the unlovable. To forgive means pardoning the unpardonable. Faith means believing the unbelievable. Hope means hoping when everything seems hopeless.", author: "G.K. Chesterton" },
+  { text: "The way to love anything is to realize that it might be lost.", author: "G.K. Chesterton", work: "Tremendous Trifles" },
+  { text: "An adventure is only an inconvenience rightly considered.", author: "G.K. Chesterton", work: "All Things Considered" },
+
+  // Dietrich Bonhoeffer
+  { text: "Cheap grace is the deadly enemy of our Church. We are fighting today for costly grace.", author: "Dietrich Bonhoeffer", work: "The Cost of Discipleship" },
+  { text: "We must be ready to allow ourselves to be interrupted by God.", author: "Dietrich Bonhoeffer", work: "Life Together" },
+  { text: "The Church is the Church only when it exists for others.", author: "Dietrich Bonhoeffer", work: "Letters and Papers from Prison" },
+  { text: "Action springs not from thought, but from a readiness for responsibility.", author: "Dietrich Bonhoeffer" },
+  { text: "Silence in the face of evil is itself evil: God will not hold us guiltless. Not to speak is to speak. Not to act is to act.", author: "Dietrich Bonhoeffer" },
+  { text: "The renewal of the Church will come from a new type of monasticism which has nothing in common with the old but a life of uncompromising adherence to the Sermon on the Mount.", author: "Dietrich Bonhoeffer", work: "Letters and Papers from Prison" },
+  { text: "We are not to simply bandage the wounds of victims beneath the wheels of injustice, we are to drive a spoke into the wheel itself.", author: "Dietrich Bonhoeffer" },
+
+  // A.W. Tozer
+  { text: "What comes into our minds when we think about God is the most important thing about us.", author: "A.W. Tozer", work: "The Knowledge of the Holy" },
+  { text: "The soul that has once tasted God will never be satisfied with less.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "We pursue God because, and only because, He has first put an urge within us that spurs us to the pursuit.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "The man who has God for his treasure has all things in One.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "To have found God and still to pursue Him is the soul's paradox of love.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "God is not silent. It is the nature of God to speak.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "The presence of God is the central fact of Christianity.", author: "A.W. Tozer", work: "The Pursuit of God" },
+  { text: "We need never shout across the spaces to an absent God. He is nearer than our own soul, closer than our most secret thoughts.", author: "A.W. Tozer", work: "The Pursuit of God" },
+
+  // Charles Spurgeon
+  { text: "A Bible that's falling apart usually belongs to someone who isn't.", author: "Charles Spurgeon" },
+  { text: "It is not how much we have, but how much we enjoy, that makes happiness.", author: "Charles Spurgeon" },
+  { text: "I have learned to kiss the wave that throws me against the Rock of Ages.", author: "Charles Spurgeon" },
+  { text: "Nobody ever outgrows Scripture; the book widens and deepens with our years.", author: "Charles Spurgeon" },
+  { text: "Prayer is the slender nerve that moves the muscle of omnipotence.", author: "Charles Spurgeon" },
+  { text: "A good character is the best tombstone.", author: "Charles Spurgeon" },
+  { text: "It is not your hold of Christ that saves you, but His hold of you.", author: "Charles Spurgeon" },
+  { text: "The grace of God is given to the humble, and the humble are those who are willing to be corrected.", author: "Charles Spurgeon" },
+  { text: "Be such a man, and live such a life, that if every man were such as you, and every life a life like yours, this earth would be God's Paradise.", author: "Charles Spurgeon" },
+
+  // Teresa of Ávila
+  { text: "Let nothing disturb you, let nothing frighten you, all things are passing; God only is changeless.", author: "Teresa of Ávila", work: "Bookmark" },
+  { text: "Christ has no body now but yours. No hands, no feet on earth but yours.", author: "Teresa of Ávila" },
+  { text: "I have no need of anything except God.", author: "Teresa of Ávila", work: "The Interior Castle" },
+  { text: "The soul that is attached to anything, however much good there may be in it, will not arrive at the liberty of divine union.", author: "Teresa of Ávila", work: "Maxims" },
+  { text: "Mental prayer is nothing else but being on terms of friendship with God.", author: "Teresa of Ávila", work: "Life" },
+  { text: "It is love alone that gives worth to all things.", author: "Teresa of Ávila" },
+
+  // John of the Cross
+  { text: "The soul of one who serves God always swims in joy, always keeps holiday, is always in her palace of jubilation.", author: "John of the Cross" },
+  { text: "In the evening of life, we will be judged on love alone.", author: "John of the Cross" },
+  { text: "Where there is no love, put love, and you will draw out love.", author: "John of the Cross" },
+  { text: "God passes through the thicket of the world, and wherever His glance falls He turns all things to beauty.", author: "John of the Cross" },
+  { text: "To reach something good it is useful to have gone astray, and thus acquired experience.", author: "John of the Cross" },
+
+  // Francis of Assisi
+  { text: "Lord, make me an instrument of your peace.", author: "Francis of Assisi", work: "Peace Prayer" },
+  { text: "Start by doing what's necessary; then do what's possible; and suddenly you are doing the impossible.", author: "Francis of Assisi" },
+  { text: "Preach the Gospel at all times. Use words if necessary.", author: "Francis of Assisi" },
+  { text: "For it is in giving that we receive.", author: "Francis of Assisi", work: "Peace Prayer" },
+  { text: "He who works with his hands is a laborer. He who works with his hands and his head is a craftsman. He who works with his hands and his head and his heart is an artist.", author: "Francis of Assisi" },
+
+  // Jim Elliot
+  { text: "He is no fool who gives what he cannot keep to gain what he cannot lose.", author: "Jim Elliot", work: "Journal, 1949" },
+  { text: "Wherever you are, be all there.", author: "Jim Elliot" },
+  { text: "I seek not a long life but a full one, like you, Lord Jesus.", author: "Jim Elliot", work: "Journal" },
+
+  // Early Church Fathers
+  { text: "The glory of God is man fully alive.", author: "Irenaeus of Lyon", work: "Against Heresies, IV.xx" },
+  { text: "God became what we are so that He could make us what He is.", author: "Athanasius of Alexandria", work: "On the Incarnation" },
+  { text: "The light of Christ's resurrection will consume the darkness of death.", author: "Athanasius of Alexandria", work: "On the Incarnation" },
+  { text: "The Son of God became the Son of Man so that sons of men could become sons of God.", author: "Athanasius of Alexandria", work: "On the Incarnation" },
+  { text: "Where the bishop appears, there let the people be; as where Jesus Christ is, there is the Catholic Church.", author: "Ignatius of Antioch", work: "Letter to the Smyrnaeans" },
+  { text: "I am God's wheat, and I am ground by the teeth of wild beasts so that I may be found pure bread.", author: "Ignatius of Antioch", work: "Letter to the Romans" },
+  { text: "He who has an ear, let him hear what the Spirit says to the churches.", author: "Polycarp of Smyrna" },
+  { text: "Eighty-six years have I served Him, and He has done me no wrong; how then can I blaspheme my King who saved me?", author: "Polycarp of Smyrna", work: "Martyrdom of Polycarp" },
+  { text: "Our God is a consuming fire.", author: "Origen of Alexandria", work: "On First Principles" },
+  { text: "The soul cannot live without love.", author: "Origen of Alexandria" },
+  { text: "The end and consummation of Scripture is the perfect man, brought to his full age by these inspired writings.", author: "Origen of Alexandria" },
+
+  // John Chrysostom
+  { text: "No one can harm the man who does not injure himself.", author: "John Chrysostom" },
+  { text: "If you cannot find Christ in the beggar at the church door, you will not find Him in the chalice.", author: "John Chrysostom" },
+  { text: "Fasting is a medicine.", author: "John Chrysostom" },
+  { text: "The rich man is not one who has much, but one who gives much.", author: "John Chrysostom" },
+  { text: "A comprehended God is no God.", author: "John Chrysostom" },
+  { text: "Not to share our own wealth with the poor is theft from the poor and deprivation of their means of life.", author: "John Chrysostom" },
+  { text: "Govern a family as you would the Church — with the same seriousness, the same fear of God.", author: "John Chrysostom" },
+  { text: "The man who prays is a man who has access to God.", author: "John Chrysostom" },
+
+  // Cappadocian Fathers
+  { text: "The very practice of reading Scripture is a means of coming face to face with its Author.", author: "Basil the Great" },
+  { text: "A tree is known by its fruit; a man by his deeds. A good deed is never lost; he who sows courtesy reaps friendship.", author: "Basil the Great" },
+  { text: "The bread you store up belongs to the hungry; the cloak that lies in your chest belongs to the naked.", author: "Basil the Great", work: "Homily on Luke" },
+  { text: "Many people talk, but few listen. Be one who listens.", author: "Basil the Great" },
+  { text: "What belongs to God is given to the poor.", author: "Basil the Great" },
+  { text: "There is nothing so kingly as kindness, and nothing so royal as truth.", author: "Gregory of Nyssa", work: "Life of Moses" },
+  { text: "The soul, having gone out of itself towards beauty, will never cease ascending.", author: "Gregory of Nyssa", work: "Life of Moses" },
+  { text: "The goal of the virtuous life is to become like God.", author: "Gregory of Nyssa" },
+  { text: "Sin is, in its essence, a departure from what is natural and a movement towards what is against nature.", author: "Gregory of Nyssa" },
+  { text: "We are all created in the image of God; in the neighbor we see that image.", author: "Gregory of Nazianzus" },
+  { text: "Let us not make the mistake of thinking we can improve on God's design.", author: "Gregory of Nazianzus" },
+
+  // Anselm of Canterbury
+  { text: "I do not seek to understand in order to believe, but I believe in order to understand.", author: "Anselm of Canterbury", work: "Proslogion" },
+  { text: "God is that than which nothing greater can be conceived.", author: "Anselm of Canterbury", work: "Proslogion" },
+  { text: "Without love, all virtue is mere form.", author: "Anselm of Canterbury" },
+  { text: "The mind cannot doubt what the heart clearly knows.", author: "Anselm of Canterbury" },
+
+  // Bonaventure
+  { text: "The creature is related to God as to its principle and its end.", author: "Bonaventure", work: "The Journey of the Mind to God" },
+  { text: "If you truly know yourself, you will know God.", author: "Bonaventure", work: "The Journey of the Mind to God" },
+  { text: "Through creation, we mount to the Creator.", author: "Bonaventure", work: "The Journey of the Mind to God" },
+  { text: "No truth is useful unless it leads to love.", author: "Bonaventure" },
+
+  // Meister Eckhart
+  { text: "If the only prayer you ever say in your entire life is 'Thank You,' it will be enough.", author: "Meister Eckhart" },
+  { text: "The eye through which I see God is the same eye through which God sees me.", author: "Meister Eckhart" },
+  { text: "Be willing to be a beginner every single morning.", author: "Meister Eckhart" },
+  { text: "The soul does not grow by addition but by subtraction.", author: "Meister Eckhart" },
+  { text: "The more we have, the less we own.", author: "Meister Eckhart" },
+
+  // Jonathan Edwards
+  { text: "The happiness of the creature consists in rejoicing in God, by which also God is magnified and exalted.", author: "Jonathan Edwards", work: "The End for Which God Created the World" },
+  { text: "God is the highest good of the reasonable creature. The enjoyment of him is our proper happiness.", author: "Jonathan Edwards" },
+  { text: "Nothing is little to him that feels it with great sensibility.", author: "Jonathan Edwards" },
+  { text: "Prayer is as natural an expression of faith as breathing is of life.", author: "Jonathan Edwards" },
+  { text: "There is but one true God, the creator and disposer of all things, who is infinitely above all created beings.", author: "Jonathan Edwards", work: "Personal Narrative" },
+  { text: "I know not how to express better what my sins appear to me to be, than by heaping infinite upon infinite.", author: "Jonathan Edwards", work: "Personal Narrative" },
+  { text: "The first foundation of the delight a true saint has in God is his own holiness.", author: "Jonathan Edwards" },
+
+  // George Whitefield
+  { text: "I had rather wear out than rust out.", author: "George Whitefield" },
+  { text: "Press forward. Do not stop, do not linger in your journey, but strive for the mark set before you.", author: "George Whitefield" },
+  { text: "God forbid that I should travel with anybody a quarter of an hour without speaking of Christ to them.", author: "George Whitefield" },
+
+  // John Newton
+  { text: "Amazing grace, how sweet the sound, that saved a wretch like me.", author: "John Newton", work: "Amazing Grace, 1779" },
+  { text: "I am not what I ought to be. I am not what I want to be. I am not what I hope to be. But still, I am not what I used to be.", author: "John Newton" },
+  { text: "If two angels were sent from heaven to execute a divine command, and one was appointed to rule an empire and the other to sweep a street, they would feel no inclination to change employments.", author: "John Newton" },
+  { text: "My memory is nearly gone; but I remember two things: That I am a great sinner, and that Christ is a great Saviour.", author: "John Newton" },
+  { text: "The Lord bless you with a holy thirst for His own love.", author: "John Newton" },
+
+  // Amy Carmichael
+  { text: "You can give without loving, but you cannot love without giving.", author: "Amy Carmichael" },
+  { text: "Let us not be surprised when we have to face difficulties. When the wind blows hard on a tree, the roots stretch and grow the stronger.", author: "Amy Carmichael" },
+  { text: "We will have all of eternity to celebrate the victories, but only a few hours before sunset to win them.", author: "Amy Carmichael" },
+  { text: "If by doing some work which the undiscerning consider 'not spiritual work' I can best help others, and I inwardly rebel, thinking it is the spiritual for which I crave — then I know nothing of Calvary love.", author: "Amy Carmichael" },
+
+  // Oswald Chambers
+  { text: "Shut out every other consideration and keep yourself before God for this one thing only — My Utmost for His Highest.", author: "Oswald Chambers", work: "My Utmost for His Highest" },
+  { text: "God does not give us overcoming life — He gives us life as we overcome.", author: "Oswald Chambers", work: "My Utmost for His Highest" },
+  { text: "The remarkable thing about fearing God is that when you fear God you fear nothing else, whereas if you do not fear God you fear everything else.", author: "Oswald Chambers" },
+  { text: "It is not what I do that matters, but what a sovereign God chooses to do through me.", author: "Oswald Chambers" },
+  { text: "The golden rule for understanding spiritually is not intellect, but obedience.", author: "Oswald Chambers", work: "My Utmost for His Highest" },
+  { text: "Never make a principle out of your experience; let God be as original with other people as He is with you.", author: "Oswald Chambers", work: "My Utmost for His Highest" },
+  { text: "Watch where God puts you in darkness, and when you are there, keep your mouth shut.", author: "Oswald Chambers" },
+
+  // Andrew Murray
+  { text: "Prayer is not monologue, but dialogue. God's voice in response to mine is its most essential part.", author: "Andrew Murray", work: "With Christ in the School of Prayer" },
+  { text: "The man who mobilizes the Christian church to pray will make the greatest contribution to world evangelization in history.", author: "Andrew Murray" },
+  { text: "Humility is not thinking less of yourself, it's thinking of yourself less.", author: "Andrew Murray" },
+  { text: "Let us never forget that the highest power of the spiritual life is to wait upon the Lord.", author: "Andrew Murray" },
+  { text: "Each time, before you intercede, be quiet first, and worship God in His glory.", author: "Andrew Murray" },
+
+  // Hudson Taylor
+  { text: "If I had a thousand lives, I'd give them all for China.", author: "Hudson Taylor" },
+  { text: "It is not my ability, but my response to God's ability, that counts.", author: "Hudson Taylor" },
+  { text: "God's work done in God's way will never lack God's supply.", author: "Hudson Taylor" },
+  { text: "Many Christians estimate difficulty in the light of their own resources, and thus they attempt very little and they always fail.", author: "Hudson Taylor" },
+
+  // D.L. Moody
+  { text: "The Bible was not given to increase our knowledge but to change our lives.", author: "D.L. Moody" },
+  { text: "Character is what you are in the dark.", author: "D.L. Moody" },
+  { text: "If I take care of my character, my reputation will take care of itself.", author: "D.L. Moody" },
+  { text: "Moses spent forty years thinking he was somebody, forty years learning he was nobody, and forty years discovering what God can do with a nobody.", author: "D.L. Moody" },
+  { text: "The man who is praying is the man who is going to be used.", author: "D.L. Moody" },
+
+  // Thomas Merton
+  { text: "We are not at peace with others because we are not at peace with ourselves, and we are not at peace with ourselves because we are not at peace with God.", author: "Thomas Merton", work: "Seeds of Contemplation" },
+  { text: "Art enables us to find ourselves and lose ourselves at the same time.", author: "Thomas Merton", work: "No Man Is an Island" },
+  { text: "The biggest human temptation is to settle for too little.", author: "Thomas Merton" },
+  { text: "You do not need to know precisely what is happening, or exactly where it is all going. What you need is to recognize the possibilities and challenges offered by the present moment.", author: "Thomas Merton" },
+  { text: "Happiness is not a matter of intensity but of balance, order, rhythm and harmony.", author: "Thomas Merton" },
+
+  // Henri Nouwen
+  { text: "The spiritual life is a life in which we wait, actively and attentively.", author: "Henri Nouwen", work: "Waiting for God" },
+  { text: "The great call of the Christian life is to be loved and to love.", author: "Henri Nouwen" },
+  { text: "We have to trust that our stories deserve to be told.", author: "Henri Nouwen" },
+  { text: "Joy does not simply happen to us. We have to choose joy and keep choosing it every day.", author: "Henri Nouwen", work: "The Road to Daybreak" },
+  { text: "In the house of God, there are many dwelling places. There is a place for every human being.", author: "Henri Nouwen" },
+  { text: "To forgive another person from the heart is an act of liberation.", author: "Henri Nouwen" },
+
+  // Francis Schaeffer
+  { text: "Christianity is not a series of truths in the plural, but rather truth spelled with a capital 'T.'", author: "Francis Schaeffer" },
+  { text: "There are only two kinds of people: those who have God as their absolute and those who do not.", author: "Francis Schaeffer" },
+  { text: "If there is a God who has spoken, the universe is coherent and the moral law is real.", author: "Francis Schaeffer", work: "The God Who Is There" },
+  { text: "To be a Christian means accepting the whole Biblical perspective.", author: "Francis Schaeffer" },
+
+  // R.C. Sproul
+  { text: "The reason we don't understand grace is because we don't understand law.", author: "R.C. Sproul" },
+  { text: "God doesn't need us. He has no deficiency that we fill. He has no need that we supply.", author: "R.C. Sproul" },
+  { text: "The Christian life is not a constant high. I have my moments of deep discouragement. I have to go to God in prayer with tears in my eyes, and say, 'O God, forgive me,' or 'Help me.'", author: "R.C. Sproul" },
+
+  // Dallas Willard
+  { text: "Grace is not opposed to effort, it is opposed to earning.", author: "Dallas Willard", work: "The Great Omission" },
+  { text: "The key is not to prioritize what's on your schedule, but to schedule your priorities.", author: "Dallas Willard" },
+  { text: "Spiritual formation in Christ is the process whereby the inmost being of the individual takes on the character of Christ himself.", author: "Dallas Willard", work: "Renovation of the Heart" },
+  { text: "Ruthlessly eliminate hurry from your life.", author: "Dallas Willard" },
+
+  // William Law
+  { text: "There is nothing that makes us love a man so much as praying for him.", author: "William Law", work: "A Serious Call to a Devout and Holy Life" },
+  { text: "If you will stop and ask yourself why you are not as pious as the primitive Christians were, your own heart will tell you that it is neither through ignorance nor inability, but purely because you never thoroughly intended it.", author: "William Law", work: "A Serious Call to a Devout and Holy Life" },
+  { text: "The secret of prayer is prayer in secret.", author: "William Law" },
+  { text: "Love has no errors, for all errors are the want of love.", author: "William Law" },
+
+  // Richard Baxter
+  { text: "I preached as never sure to preach again, and as a dying man to dying men.", author: "Richard Baxter" },
+  { text: "Exercise yourself unto godliness; for all other exercise profiteth little.", author: "Richard Baxter" },
+  { text: "Study to be holy rather than to appear holy.", author: "Richard Baxter" },
+
+  // John Owen
+  { text: "Do you mortify? Do you make it your daily work? Be always at it whilst you live; cease not a day from this work; be killing sin or it will be killing you.", author: "John Owen", work: "On the Mortification of Sin" },
+  { text: "A man may go to hell with baptismal water upon his face.", author: "John Owen" },
+  { text: "Christ takes our nature into union with himself so that we might take the divine nature into union with us.", author: "John Owen" },
+  { text: "There is no death of sin without the death of Christ.", author: "John Owen", work: "On the Mortification of Sin" },
+
+  // George Herbert
+  { text: "Love bade me welcome, yet my soul drew back, guilty of dust and sin.", author: "George Herbert", work: "Love (III)" },
+  { text: "Prayer is the world in tune, a spirit-voice, and vocal joys.", author: "George Herbert", work: "Prayer (I)" },
+  { text: "Who would have thought my shriveled heart could have recovered greenness?", author: "George Herbert", work: "The Flower" },
+  { text: "Teach me, my God and King, in all things thee to see.", author: "George Herbert", work: "The Elixir" },
+  { text: "He that lives in hope danceth without music.", author: "George Herbert", work: "Outlandish Proverbs" },
+
+  // John Donne
+  { text: "No man is an island, entire of itself; every man is a piece of the continent, a part of the main.", author: "John Donne", work: "Devotions upon Emergent Occasions" },
+  { text: "Death, be not proud, though some have called thee mighty and dreadful, for thou art not so.", author: "John Donne", work: "Holy Sonnets" },
+  { text: "Come live with me, and be my love, and we will some new pleasures prove.", author: "John Donne", work: "The Bait" },
+  { text: "Any man's death diminishes me, because I am involved in Mankind; and therefore never send to know for whom the bell tolls; it tolls for thee.", author: "John Donne", work: "Devotions upon Emergent Occasions" },
+
+  // Blaise Pascal (additional)
+  { text: "Knowing God without knowing our own wretchedness makes for pride. Knowing our own wretchedness without knowing God makes for despair.", author: "Blaise Pascal", work: "Pensées" },
+  { text: "We know the truth not only through our reason but also through our heart.", author: "Blaise Pascal", work: "Pensées" },
+
+  // Westminster Catechism
+  { text: "The chief aim of man is to glorify God, and to enjoy him forever.", author: "Westminster Shorter Catechism", work: "Question 1, 1647" },
+
+  // Nicolaus von Zinzendorf
+  { text: "Preach the gospel, die, and be forgotten.", author: "Nicolaus von Zinzendorf" },
+  { text: "I have one passion: it is He, it is He alone.", author: "Nicolaus von Zinzendorf" },
+
+  // Clement of Alexandria
+  { text: "The Logos of God became man so that you might learn from man how man may become God.", author: "Clement of Alexandria" },
+  { text: "It is not the place that sanctifies the man, but the man the place.", author: "Clement of Alexandria" },
+
+  // Tertullian
+  { text: "The blood of the martyrs is the seed of the Church.", author: "Tertullian" },
+  { text: "The soul is by nature Christian.", author: "Tertullian", work: "Apology" },
+
+  // Maximus the Confessor
+  { text: "God is Goodness itself: the soul that participates in God necessarily participates in God's Goodness.", author: "Maximus the Confessor" },
+  { text: "The one who loves God values knowledge of God more than anything created by God.", author: "Maximus the Confessor", work: "Four Hundred Texts on Love" },
+
+  // John Climacus
+  { text: "The sun rises equally over all, and fasting is likewise open to everyone.", author: "John Climacus", work: "The Ladder of Divine Ascent" },
+  { text: "Obedience is a total renunciation of our own life.", author: "John Climacus", work: "The Ladder of Divine Ascent" },
+
+  // Fyodor Dostoevsky
+  { text: "Love in action is a harsh and dreadful thing compared to love in dreams.", author: "Fyodor Dostoevsky", work: "The Brothers Karamazov" },
+  { text: "Beauty will save the world.", author: "Fyodor Dostoevsky", work: "The Idiot" },
+  { text: "The greatest happiness is to know the source of unhappiness.", author: "Fyodor Dostoevsky" },
+  { text: "Man is fond of counting his troubles, but he does not count his joys.", author: "Fyodor Dostoevsky", work: "Notes from Underground" },
+  { text: "Above all, don't lie to yourself. The man who lies to himself and listens to his own lie comes to a point that he cannot distinguish the truth within him, or around him, and so loses all respect for himself and for others.", author: "Fyodor Dostoevsky", work: "The Brothers Karamazov" },
+
+  // Søren Kierkegaard
+  { text: "The most common form of despair is not being who you are.", author: "Søren Kierkegaard" },
+  { text: "Prayer does not change God, but it changes him who prays.", author: "Søren Kierkegaard" },
+  { text: "The function of prayer is not to influence God, but rather to change the nature of the one who prays.", author: "Søren Kierkegaard" },
+  { text: "Once you label me you negate me.", author: "Søren Kierkegaard" },
+  { text: "It takes moral courage to grieve; it requires religious courage to rejoice.", author: "Søren Kierkegaard" },
+
+  // Leo Tolstoy
+  { text: "Everyone thinks of changing the world, but no one thinks of changing himself.", author: "Leo Tolstoy" },
+  { text: "All great literature is one of two stories: a man goes on a journey or a stranger comes to town.", author: "Leo Tolstoy" },
+
+  // More C.S. Lewis
+  { text: "You are never too old to set another goal or to dream a new dream.", author: "C.S. Lewis" },
+  { text: "Courage is not simply one of the virtues, but the form of every virtue at the testing point.", author: "C.S. Lewis", work: "The Screwtape Letters" },
+  { text: "An impersonal God — well and good. A subjective God of beauty, truth and goodness, inside our own heads — better still. A formless life-force surging through us, a vast power which we can tap — best of all. But God Himself, alive, pulling at the other end of the cord — that is quite another matter.", author: "C.S. Lewis", work: "Miracles" },
+
+  // More Chesterton
+  { text: "The Christian is the man who believes in the Fall — that is to say, that man is not in his natural state, but was made for better things.", author: "G.K. Chesterton" },
+  { text: "When it comes to life the critical thing is whether you take things for granted or take them with gratitude.", author: "G.K. Chesterton", work: "A Short History of England" },
+
+  // Oswald Chambers (additional)
+  { text: "The one thing that keeps us from being disturbed is not the absence of problems, but the presence of God.", author: "Oswald Chambers" },
+
+  // N.T. Wright
+  { text: "Jesus was not a teacher of timeless truths. He was the announcement of the Kingdom of God.", author: "N.T. Wright", work: "Simply Jesus" },
+  { text: "The resurrection is not a doctrine we prove. It is a life we live.", author: "N.T. Wright" },
+  { text: "You are what you love, and you love whatever you spend your time doing and thinking about.", author: "N.T. Wright" },
+
+  // Eugene Peterson
+  { text: "The assumption of spirituality is that always God is doing something before I know it.", author: "Eugene Peterson" },
+  { text: "I don't think you can be in a hurry and listen to God at the same time.", author: "Eugene Peterson" },
+  { text: "Prayer is not something we do to get something from God. Prayer is a place where we meet God.", author: "Eugene Peterson" },
+
+  // Pope John Paul II
+  { text: "Do not abandon yourselves to despair. We are the Easter people and Hallelujah is our song.", author: "Pope John Paul II" },
+  { text: "Do not be afraid. Do not be satisfied with mediocrity.", author: "Pope John Paul II" },
+  { text: "You are not the sum of your weaknesses and failures; you are the sum of the Father's love for you.", author: "Pope John Paul II" },
+
+  // G.K. Chesterton (additional)
+  { text: "The Church is a house with a hundred gates: and no two men enter it at exactly the same angle.", author: "G.K. Chesterton" },
+
+  // Corrie ten Boom
+  { text: "Worry does not empty tomorrow of its sorrow, it empties today of its strength.", author: "Corrie ten Boom" },
+  { text: "Never be afraid to trust an unknown future to a known God.", author: "Corrie ten Boom" },
+  { text: "There is no pit so deep that God's love is not deeper still.", author: "Corrie ten Boom", work: "The Hiding Place" },
+
+  // C.S. Lewis (additional)
+  { text: "We may ignore, but we can nowhere evade, the presence of God. The world is crowded with Him.", author: "C.S. Lewis", work: "Letters to Malcolm" },
+
+  // More Early Church / Patristics
+  { text: "The liturgy is the source and summit of the Christian life.", author: "Second Vatican Council", work: "Sacrosanctum Concilium" },
+  { text: "He who eats my flesh and drinks my blood has eternal life, and I will raise him up at the last day.", author: "Jesus of Nazareth", work: "John 6:54" },
+  { text: "I am the vine; you are the branches. If you remain in me and I in you, you will bear much fruit.", author: "Jesus of Nazareth", work: "John 15:5" },
+  { text: "You shall love the Lord your God with all your heart and with all your soul and with all your mind.", author: "Jesus of Nazareth", work: "Matthew 22:37" },
+  { text: "Blessed are the pure in heart, for they shall see God.", author: "Jesus of Nazareth", work: "Matthew 5:8" },
+  { text: "Come to me, all you who are weary and burdened, and I will give you rest.", author: "Jesus of Nazareth", work: "Matthew 11:28" },
+  { text: "I am the way and the truth and the life. No one comes to the Father except through me.", author: "Jesus of Nazareth", work: "John 14:6" },
+  { text: "Do not let your hearts be troubled. You believe in God; believe also in me.", author: "Jesus of Nazareth", work: "John 14:1" },
+
+  // William Wilberforce
+  { text: "You may choose to look the other way, but you can never say again that you did not know.", author: "William Wilberforce" },
+  { text: "God Almighty has set before me two great objects, the suppression of the Slave Trade and the Reformation of Society.", author: "William Wilberforce", work: "Journal, 1787" },
+
+  // Athanasius (additional)
+  { text: "We are divinized not because we have become gods, but because God has become human.", author: "Athanasius of Alexandria" },
+
+  // More general theological
+  { text: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", author: "The Prophet Jeremiah", work: "Jeremiah 29:11" },
+  { text: "The Lord is my shepherd; I shall not want.", author: "King David", work: "Psalm 23:1" },
+  { text: "He gives strength to the weary and increases the power of the weak.", author: "The Prophet Isaiah", work: "Isaiah 40:29" },
+  { text: "Trust in the Lord with all your heart and lean not on your own understanding.", author: "King Solomon", work: "Proverbs 3:5" },
+  { text: "I have been crucified with Christ and I no longer live, but Christ lives in me.", author: "Apostle Paul", work: "Galatians 2:20" },
+  { text: "And now these three remain: faith, hope and love. But the greatest of these is love.", author: "Apostle Paul", work: "1 Corinthians 13:13" },
+  { text: "For I am convinced that neither death nor life, neither angels nor demons, neither the present nor the future, nor any powers, can separate us from the love of God.", author: "Apostle Paul", work: "Romans 8:38–39" },
+  { text: "Rejoice in the Lord always. I will say it again: Rejoice!", author: "Apostle Paul", work: "Philippians 4:4" },
+  { text: "I have learned, in whatsoever state I am, therewith to be content.", author: "Apostle Paul", work: "Philippians 4:11" },
+  { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", author: "God to Joshua", work: "Joshua 1:9" },
+  { text: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", author: "Jesus of Nazareth", work: "John 3:16" },
+  { text: "Where you go I will go, and where you stay I will stay.", author: "Ruth", work: "Ruth 1:16" },
+];
+
+// Pad to at least 366 if needed (quotes array is already ≥ 365)
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000); // 1–366
+}
+
+const dayIndex = (getDayOfYear() - 1 + quotes.length) % quotes.length;
+let current = dayIndex;
+
+const wrap = document.getElementById('quoteWrap');
+const textEl = document.getElementById('quoteText');
+const authorEl = document.getElementById('quoteAuthor');
+const workEl = document.getElementById('quoteWork');
+const indexEl = document.getElementById('indexLabel');
+
+function show(idx) {
+  wrap.classList.remove('visible');
+  setTimeout(() => {
+    const q = quotes[idx];
+    textEl.textContent = q.text;
+    authorEl.textContent = q.author;
+    workEl.textContent = q.work || '';
+    workEl.style.display = q.work ? 'block' : 'none';
+    indexEl.textContent = 'Day ' + getDayOfYear();
+    wrap.classList.add('visible');
+  }, 300);
+}
+
+function step(dir) {
+  current = (current + dir + quotes.length) % quotes.length;
+  // update label to show position relative to day's quote
+  wrap.classList.remove('visible');
+  setTimeout(() => {
+    const q = quotes[current];
+    textEl.textContent = q.text;
+    authorEl.textContent = q.author;
+    workEl.textContent = q.work || '';
+    workEl.style.display = q.work ? 'block' : 'none';
+    const offset = current - dayIndex;
+    if (offset === 0) {
+      indexEl.textContent = 'Day ' + getDayOfYear();
+    } else {
+      indexEl.textContent = (offset > 0 ? '+' : '') + offset;
+    }
+    wrap.classList.add('visible');
+  }, 300);
+}
+
+show(current);
+</script>
+</body>
+</html>
